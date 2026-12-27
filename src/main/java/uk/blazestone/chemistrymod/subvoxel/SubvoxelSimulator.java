@@ -210,8 +210,12 @@ public class SubvoxelSimulator {
 						case SVONode.LAST_DIRECTION_WEST -> belowPos.west();
 						default -> null;
 					};
+					if (newPos != null && !isEmpty(newPos.above(), verticalChunkIndex, chunk)) {
+						newPos = null;
+						newSide = SVONode.LAST_DIRECTION_NONE;
+					}
 				}
-				if (newPos == null && newSide == SVONode.LAST_DIRECTION_NONE) {
+				if (newPos == null) {
 					newSide = getRandomSide(nodePos, verticalChunks, verticalChunkIndex, chunk, node.getLastDirection());
 					newPos = switch (newSide) {
 						case SVONode.LAST_DIRECTION_NORTH -> nodePos.north();
