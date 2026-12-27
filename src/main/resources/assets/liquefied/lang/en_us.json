@@ -1,0 +1,10 @@
+{
+	"block.liquefied.beaker": "Beaker",
+	"item.liquefied.test_tube": "Test Tube",
+	"item.liquefied.test_tube.contents": "%s Test Tube",
+	"item.liquefied.test_tube.empty": "Empty Test Tube",
+	"item.liquefied.test_tube.temperature": "Temperature: %s°C",
+	"item.liquefied.thermometer": "Thermometer",
+	"item.liquefied.thermometer.temperature": "Temperature: %s°C",
+	"itemGroup.liquefied.creative_mode_tab": "Liquefied"
+}

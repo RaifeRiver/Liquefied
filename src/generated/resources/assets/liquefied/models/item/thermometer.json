@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "liquefied:item/thermometer_1",
+      "predicate": {
+        "liquefied:temperature": 1.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_2",
+      "predicate": {
+        "liquefied:temperature": 2.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_3",
+      "predicate": {
+        "liquefied:temperature": 3.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_4",
+      "predicate": {
+        "liquefied:temperature": 4.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_5",
+      "predicate": {
+        "liquefied:temperature": 5.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_6",
+      "predicate": {
+        "liquefied:temperature": 6.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_7",
+      "predicate": {
+        "liquefied:temperature": 7.0
+      }
+    },
+    {
+      "model": "liquefied:item/thermometer_8",
+      "predicate": {
+        "liquefied:temperature": 8.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "liquefied:item/thermometer_0"
+  }
+}

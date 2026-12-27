@@ -1,4 +1,4 @@
-# Liquified
+# Liquefied
 
 https://github.com/user-attachments/assets/1c86a52e-0579-4d72-ab6c-481c21093e66
 
@@ -44,7 +44,7 @@ This mod also contains chemistry, I plan on splitting this off into a separate m
 
 ## Installation
 
-The mod is not currently publicly available on Modrinth due to long review times. As a result, it must be downloaded and installed from GitHub releases found [here](https://github.com/RaifeRiver/Liquified/releases). As installation varies between different launchers, you will have to find the correct guide for your preferred launcher. The mod page on Modrinth is [here](https://modrinth.com/mod/liquified) for once it has been approved.
+The mod is not currently publicly available on Modrinth due to long review times. As a result, it must be downloaded and installed from GitHub releases found [here](https://github.com/RaifeRiver/Liquefied/releases). As installation varies between different launchers, you will have to find the correct guide for your preferred launcher. The mod page on Modrinth is [here](https://modrinth.com/mod/liquefied) for once it has been approved.
 
 ### Requirements
 Requires Minecraft 1.21.1 with the NeoForge mod loader. The server must have an active internet connection for making PubChem API requests to fetch compound data as needed for the chemistry part.
