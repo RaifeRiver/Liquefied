@@ -1,6 +1,9 @@
 package uk.blazestone.chemistrymod.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
@@ -20,6 +23,34 @@ import uk.blazestone.chemistrymod.subvoxel.VerticalSubvoxelChunk;
 import java.util.Arrays;
 
 public class ChemistryModCommand {
+	public static int processSubvoxelFillCommand(CommandContext<CommandSourceStack> context, boolean presentArgument) {
+		ColumnPos chunkPos = ColumnPosArgument.getColumnPos(context, "chunk_pos");
+		BlockPos startPos = BlockPosArgument.getBlockPos(context, "start_pos");
+		BlockPos endPos = BlockPosArgument.getBlockPos(context, "end_pos");
+		boolean present = !presentArgument || BoolArgumentType.getBool(context, "present");
+		ServerLevel level = context.getSource().getLevel();
+		LevelChunk chunk = level.getChunk(chunkPos.x(), chunkPos.z());
+		if (!chunk.hasData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE)) {
+			chunk.setData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE, new SubvoxelChunk((level.getHeight() + 15) / 16));
+		}
+		SubvoxelChunk subvoxelChunk = chunk.getData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
+		for (int y = startPos.getY(); y <= endPos.getY(); y++) {
+			VerticalSubvoxelChunk verticalChunk = subvoxelChunk.getVerticalChunks()[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK];
+			for (int x = startPos.getX(); x <= endPos.getX(); x++) {
+				for (int z = startPos.getZ(); z <= endPos.getZ(); z++) {
+					SVONode node = new SVONode();
+					node.setLeafNode(true);
+					node.setFirstChildIndex(present ? 1 : 0);
+					node.setActive(true);
+					verticalChunk.setNode(x, y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, z, node);
+				}
+			}
+			verticalChunk.setDirty(true);
+		}
+		subvoxelChunk.updateAttachment(level, chunk);
+		return Command.SINGLE_SUCCESS;
+	}
+
 	public static void register(RegisterCommandsEvent event) {
 		event.getDispatcher().register(Commands.literal(ChemistryMod.MODID)
 			.then(Commands.literal("subvoxel")
@@ -81,32 +112,10 @@ public class ChemistryModCommand {
 					.then(Commands.argument("chunk_pos", ColumnPosArgument.columnPos())
 						.then(Commands.argument("start_pos", BlockPosArgument.blockPos())
 							.then(Commands.argument("end_pos", BlockPosArgument.blockPos())
-								.requires((source) -> source.hasPermission(2)).executes((context) -> {
-									ColumnPos chunkPos = ColumnPosArgument.getColumnPos(context, "chunk_pos");
-									BlockPos startPos = BlockPosArgument.getBlockPos(context, "start_pos");
-									BlockPos endPos = BlockPosArgument.getBlockPos(context, "end_pos");
-									ServerLevel level = context.getSource().getLevel();
-									LevelChunk chunk = level.getChunk(chunkPos.x(), chunkPos.z());
-									if (!chunk.hasData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE)) {
-										chunk.setData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE, new SubvoxelChunk((level.getHeight() + 15) / 16));
-									}
-									SubvoxelChunk subvoxelChunk = chunk.getData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
-									for (int y = startPos.getY(); y <= endPos.getY(); y++) {
-										VerticalSubvoxelChunk verticalChunk = subvoxelChunk.getVerticalChunks()[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK];
-										for (int x = startPos.getX(); x <= endPos.getX(); x++) {
-											for (int z = startPos.getZ(); z <= endPos.getZ(); z++) {
-												SVONode node = new SVONode();
-												node.setLeafNode(true);
-												node.setFirstChildIndex(1);
-												node.setActive(true);
-												verticalChunk.setNode(x, y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, z, node);
-											}
-										}
-										verticalChunk.setDirty(true);
-									}
-									subvoxelChunk.updateAttachment(level, chunk);
-									return Command.SINGLE_SUCCESS;
-								})
+								.then(Commands.argument("present", BoolArgumentType.bool())
+									.requires((source) -> source.hasPermission(2)).executes((context) -> ChemistryModCommand.processSubvoxelFillCommand(context, true))
+								)
+								.requires((source) -> source.hasPermission(2)).executes((context) -> ChemistryModCommand.processSubvoxelFillCommand(context, false))
 							)
 						)
 					)
