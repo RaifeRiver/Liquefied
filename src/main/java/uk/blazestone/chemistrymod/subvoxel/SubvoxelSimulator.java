@@ -83,7 +83,7 @@ public class SubvoxelSimulator {
 			chunkPos = new ChunkPos(chunkX, chunkZ);
 			LevelChunk offsetChunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
 			if (offsetChunk != null) {
-				blockPos = new BlockPos(nodePos.getX() / VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL & 15, y / VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL + chunk.getMinBuildHeight(), nodePos.getZ() / VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL & 15);
+				blockPos = new BlockPos(Math.floorDiv(nodePos.getX(), VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL) & 15, y / VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL + chunk.getMinBuildHeight(), Math.floorDiv(nodePos.getZ(), VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL) & 15);
 				blockState = offsetChunk.getBlockState(blockPos);
 			}
 		}
