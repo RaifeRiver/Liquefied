@@ -39,7 +39,9 @@ public class ChemistryModCommand {
 								node.setLeafNode(true);
 								node.setFirstChildIndex(1);
 								node.setActive(true);
-								subvoxelChunk.getVerticalChunks()[blockPos.getY() / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK].setNode(blockPos.getX(), blockPos.getY() % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, blockPos.getZ(), node);
+								VerticalSubvoxelChunk verticalChunk = subvoxelChunk.getVerticalChunks()[blockPos.getY() / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK];
+								verticalChunk.setNode(blockPos.getX(), blockPos.getY() % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, blockPos.getZ(), node);
+								verticalChunk.setDirty(true);
 								subvoxelChunk.updateAttachment(level, chunk);
 								return Command.SINGLE_SUCCESS;
 							})
@@ -89,16 +91,18 @@ public class ChemistryModCommand {
 										chunk.setData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE, new SubvoxelChunk((level.getHeight() + 15) / 16));
 									}
 									SubvoxelChunk subvoxelChunk = chunk.getData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
-									for (int x = startPos.getX(); x <= endPos.getX(); x++) {
-										for (int y = startPos.getY(); y <= endPos.getY(); y++) {
+									for (int y = startPos.getY(); y <= endPos.getY(); y++) {
+										VerticalSubvoxelChunk verticalChunk = subvoxelChunk.getVerticalChunks()[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK];
+										for (int x = startPos.getX(); x <= endPos.getX(); x++) {
 											for (int z = startPos.getZ(); z <= endPos.getZ(); z++) {
 												SVONode node = new SVONode();
 												node.setLeafNode(true);
 												node.setFirstChildIndex(1);
 												node.setActive(true);
-												subvoxelChunk.getVerticalChunks()[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK].setNode(x, y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, z, node);
+												verticalChunk.setNode(x, y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, z, node);
 											}
 										}
+										verticalChunk.setDirty(true);
 									}
 									subvoxelChunk.updateAttachment(level, chunk);
 									return Command.SINGLE_SUCCESS;
