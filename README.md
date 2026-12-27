@@ -2,6 +2,8 @@
 
 ![Demo image](docs/demo.png)
 
+https://github.com/user-attachments/assets/1c86a52e-0579-4d72-ab6c-481c21093e66
+
 This is a Minecraft mod adding chemistry with reactions to the game. NOTE: This mod is highly work in progress, features may be limited and saves may be broken by updates, use with caution.
 
 ## Features
