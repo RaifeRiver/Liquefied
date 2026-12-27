@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -46,6 +47,7 @@ public class SubvoxelSimulator {
 			{5, 1, 0, 4}, {5, 1, 4, 0},
 			{5, 4, 0, 1}, {5, 4, 1, 0}
 	};
+	public static final int RAIN_SPAWN_DISTANCE = 2;
 
 	@SubscribeEvent
 	public static void onChunkLoad(ChunkEvent.Load event) {
@@ -124,7 +126,11 @@ public class SubvoxelSimulator {
 	private static SVONode getNode(BlockPos nodePos, VerticalSubvoxelChunk[] subvoxelChunks, int verticalChunkIndex, LevelChunk chunk) {
 		int y = nodePos.getY() + verticalChunkIndex * VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK;
 		if (nodePos.getX() >= 0 && nodePos.getZ() >= 0 && nodePos.getX() < VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK && nodePos.getZ() < VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK) {
-			return subvoxelChunks[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK].getNode(nodePos.getX(), y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, nodePos.getZ());
+			int verticalChunkIndex2 = y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK;
+			if (verticalChunkIndex2 >= subvoxelChunks.length) {
+				return null;
+			}
+			return subvoxelChunks[verticalChunkIndex2].getNode(nodePos.getX(), y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, nodePos.getZ());
 		}
 		else {
 			int chunkX = chunk.getPos().x + Math.floorDiv(nodePos.getX(), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK);
@@ -134,7 +140,12 @@ public class SubvoxelSimulator {
 				return null;
 			}
 			SubvoxelChunk subvoxelChunk = offsetChunk.getData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
-			return subvoxelChunk.getVerticalChunks()[y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK].getNode(Math.floorMod(nodePos.getX(), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, Math.floorMod(nodePos.getZ(), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK));
+			VerticalSubvoxelChunk[] verticalChunks = subvoxelChunk.getVerticalChunks();
+			int verticalChunkIndex2 = y / VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK;
+			if (verticalChunkIndex2 >= verticalChunks.length) {
+				return null;
+			}
+			return verticalChunks[verticalChunkIndex2].getNode(Math.floorMod(nodePos.getX(), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), y % VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK, Math.floorMod(nodePos.getZ(), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK));
 		}
 	}
 
@@ -310,6 +321,25 @@ public class SubvoxelSimulator {
 				if (chunkChanged) {
 					changed = true;
 					verticalChunks[i].setDirty(true);
+				}
+			}
+			if (level.isRaining() && level.getGameTime() % 20 == 0 && RANDOM.nextInt(20) == 0) {
+				boolean rainChunk = false;
+				for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+					if (chunkPos.getChessboardDistance(player.chunkPosition()) <= RAIN_SPAWN_DISTANCE) {
+						rainChunk = true;
+						break;
+					}
+				}
+				if (rainChunk) {
+					SVONode rainNode = new SVONode();
+					rainNode.setLeafNode(true);
+					rainNode.setFirstChildIndex(1);
+					rainNode.setActive(true);
+					VerticalSubvoxelChunk verticalChunk = verticalChunks[verticalChunks.length - 1];
+					verticalChunk.setNode(RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK - 1, RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), rainNode);
+					changed = true;
+					verticalChunk.setDirty(true);
 				}
 			}
 			if (changed) {
