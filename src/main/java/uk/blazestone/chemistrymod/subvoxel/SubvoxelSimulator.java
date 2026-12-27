@@ -370,6 +370,11 @@ public class SubvoxelSimulator {
 		onBlockEvent(event);
 	}
 
+	@SubscribeEvent
+	public static void onNeighbourNotify(BlockEvent.NeighborNotifyEvent event) {
+		onBlockEvent(event);
+	}
+
 	private static int getIntersectingLeafCount(Level level, AABB aabb) {
 		double aabbMinY = aabb.minY - level.getMinBuildHeight();
 		double aabbMaxY = aabb.maxY - level.getMinBuildHeight();
