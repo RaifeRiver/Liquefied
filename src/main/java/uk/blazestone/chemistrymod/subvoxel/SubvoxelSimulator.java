@@ -402,6 +402,9 @@ public class SubvoxelSimulator {
 				int maxX = chunkX != maxChunkX ? 16 : Math.floorMod((int) aabb.maxX, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
 				int maxZ = chunkZ != maxChunkZ ? 16 : Math.floorMod((int) aabb.maxZ, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
 				for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+					if (chunkY >= verticalChunks.length) {
+						break;
+					}
 					int minY = chunkY != minChunkY ? 0 : Math.floorMod((int) aabbMinY, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
 					int maxY = chunkY != maxChunkY ? 16 : Math.floorMod((int) aabbMaxY, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
 					VerticalSubvoxelChunk verticalChunk = verticalChunks[chunkY];
