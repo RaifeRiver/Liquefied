@@ -29,6 +29,7 @@ public class VerticalSubvoxelChunk {
 	private static final int COMPACTION_THRESHOLD = 8192;
 	public static final float VOXELS_PER_SUBVOXEL = 1.0f / SUBVOXELS_PER_VOXEL;
 	public static final int MAX_DEPTH = Integer.numberOfLeadingZeros(SUBVOXELS_PER_CHUNK);
+	public static final int SUBVOXELS_PER_VOXEL_CUBE = SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL;
 
 	private long[] mNodes;
 	private int mNodeCount;

@@ -4,10 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,6 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import uk.blazestone.chemistrymod.ChemistryMod;
 import uk.blazestone.chemistrymod.registry.ChemistryModAttachmentTypes;
 
@@ -329,5 +333,62 @@ public class SubvoxelSimulator {
 	@SubscribeEvent
 	public static void onBreakBlock(BlockEvent.BreakEvent event) {
 		onBlockEvent(event);
+	}
+
+	private static int getIntersectingLeafCount(Level level, AABB aabb) {
+		double aabbMinY = aabb.minY - level.getMinBuildHeight();
+		double aabbMaxY = aabb.maxY - level.getMinBuildHeight();
+		int minChunkX = (int) (aabb.minX / 16.0);
+		int minChunkY = (int) (aabbMinY / 16.0);
+		int minChunkZ = (int) (aabb.minZ / 16.0);
+		int maxChunkX = (int) (aabb.maxX / 16.0);
+		int maxChunkY = (int) (aabbMaxY / 16.0);
+		int maxChunkZ = (int) (aabb.maxZ / 16.0);
+		int leafCount = 0;
+		for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+			for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+				if (chunk == null || !chunk.hasData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE)) {
+					continue;
+				}
+				SubvoxelChunk subvoxelChunk = chunk.getData(ChemistryModAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
+				VerticalSubvoxelChunk[] verticalChunks = subvoxelChunk.getVerticalChunks();
+				int minX = chunkX != minChunkX ? 0 : Math.floorMod((int) aabb.minX, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+				int minZ = chunkZ != minChunkZ ? 0 : Math.floorMod((int) aabb.minZ, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+				int maxX = chunkX != maxChunkX ? 16 : Math.floorMod((int) aabb.maxX, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+				int maxZ = chunkZ != maxChunkZ ? 16 : Math.floorMod((int) aabb.maxZ, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+				for (int chunkY = minChunkY; chunkY <= maxChunkY; chunkY++) {
+					int minY = chunkY != minChunkY ? 0 : Math.floorMod((int) aabbMinY, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+					int maxY = chunkY != maxChunkY ? 16 : Math.floorMod((int) aabbMaxY, 16) * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL;
+					VerticalSubvoxelChunk verticalChunk = verticalChunks[chunkY];
+					for (int x = minX; x <= maxX; x++) {
+						for (int y = minY; y <= maxY; y++) {
+							for (int z = minZ; z <= maxZ; z++) {
+								SVONode node = verticalChunk.getNode(x, y, z);
+								if (node != null && node.isLeafNode() && node.getFirstChildIndex() == 1) {
+									leafCount++;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		return leafCount;
+	}
+
+
+	@SubscribeEvent
+	public static void onPostPlayerTick(PlayerTickEvent.Post event) {
+		Player player = event.getEntity();
+		Level level = player.level();
+		AABB hitbox = player.getHitbox();
+		int intersectingCount = getIntersectingLeafCount(level, hitbox);
+		double hitboxVolume = hitbox.getXsize() * hitbox.getYsize() * hitbox.getZsize();
+		int maxIntersectingCount = (int) Math.ceil(hitboxVolume * VerticalSubvoxelChunk.SUBVOXELS_PER_VOXEL_CUBE);
+		float dragMultiplier = Math.max(0.5f, 1.0f - 0.5f * intersectingCount / maxIntersectingCount);
+		Vec3 deltaMovement = player.getDeltaMovement();
+		deltaMovement = deltaMovement.multiply(dragMultiplier, dragMultiplier, dragMultiplier);
+		player.setDeltaMovement(deltaMovement);
 	}
 }
