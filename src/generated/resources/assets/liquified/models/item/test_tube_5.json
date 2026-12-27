@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "liquified:item/test_tube_5",
+    "layer1": "liquified:item/test_tube"
+  }
+}
