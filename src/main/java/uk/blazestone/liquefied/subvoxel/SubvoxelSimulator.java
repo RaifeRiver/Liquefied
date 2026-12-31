@@ -20,13 +20,13 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import uk.blazestone.liquefied.Liquefied;
+import uk.blazestone.liquefied.network.SubvoxelChange;
+import uk.blazestone.liquefied.network.SubvoxelChangePayload;
 import uk.blazestone.liquefied.registry.LiquefiedAttachmentTypes;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Random;
+import java.util.*;
 
 @EventBusSubscriber(modid = Liquefied.MODID)
 public class SubvoxelSimulator {
@@ -47,6 +47,7 @@ public class SubvoxelSimulator {
 			{5, 1, 0, 4}, {5, 1, 4, 0},
 			{5, 4, 0, 1}, {5, 4, 1, 0}
 	};
+	private static final List<SubvoxelChange> SUBVOXEL_CHANGES = new ArrayList<>();
 	public static final int RAIN_SPAWN_DISTANCE = 2;
 
 	@SubscribeEvent
@@ -243,6 +244,7 @@ public class SubvoxelSimulator {
 					newNode.setLeafNode(true);
 					newNode.setFirstChildIndex(0);
 					verticalChunk.setNode(nodePos, newNode);
+					SUBVOXEL_CHANGES.add(SubvoxelChange.move(chunk.getPos(), verticalChunkIndex, nodePos, newPos));
 					changed = true;
 				}
 			}
@@ -252,6 +254,7 @@ public class SubvoxelSimulator {
 				newNode.setFirstChildIndex(0);
 				verticalChunk.setNode(nodePos, newNode);
 				changed = true;
+				SUBVOXEL_CHANGES.add(SubvoxelChange.delete(chunk.getPos(), verticalChunkIndex, nodePos));
 			}
 			if (!changed) {
 				node.setActive(false);
@@ -336,10 +339,13 @@ public class SubvoxelSimulator {
 					rainNode.setLeafNode(true);
 					rainNode.setFirstChildIndex(1);
 					rainNode.setActive(true);
-					VerticalSubvoxelChunk verticalChunk = verticalChunks[verticalChunks.length - 1];
-					verticalChunk.setNode(RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK - 1, RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), rainNode);
+					int verticalChunkIndex = verticalChunks.length - 1;
+					VerticalSubvoxelChunk verticalChunk = verticalChunks[verticalChunkIndex];
+					BlockPos nodePos = new BlockPos(RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK), VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK - 1, RANDOM.nextInt(VerticalSubvoxelChunk.SUBVOXELS_PER_CHUNK));
+					verticalChunk.setNode(nodePos, rainNode);
 					changed = true;
 					verticalChunk.setDirty(true);
+					SUBVOXEL_CHANGES.add(SubvoxelChange.create(chunk.getPos(), verticalChunkIndex, nodePos, rainNode));
 				}
 			}
 			if (changed) {
@@ -352,7 +358,13 @@ public class SubvoxelSimulator {
 				continue;
 			}
 			SubvoxelChunk subvoxelChunk = chunk.getData(LiquefiedAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE);
-			subvoxelChunk.updateAttachment(level, chunk);
+			chunk.setData(LiquefiedAttachmentTypes.SUBVOXEL_CHUNK_ATTACHMENT_TYPE, subvoxelChunk);
+			chunk.setUnsaved(true);
+		}
+		if (!SUBVOXEL_CHANGES.isEmpty()) {
+			SubvoxelChangePayload subvoxelChangePayload = new SubvoxelChangePayload(new ArrayList<>(SUBVOXEL_CHANGES));
+			PacketDistributor.sendToAllPlayers(subvoxelChangePayload);
+			SUBVOXEL_CHANGES.clear();
 		}
 		DIRTY_CHUNKS.clear();
 	}

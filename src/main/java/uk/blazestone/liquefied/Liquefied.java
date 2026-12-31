@@ -17,6 +17,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
 import uk.blazestone.liquefied.command.LiquefiedCommand;
 import uk.blazestone.liquefied.config.LiquefiedServerConfig;
+import uk.blazestone.liquefied.network.SubvoxelChangePayload;
 import uk.blazestone.liquefied.network.SubvoxelChunkPayload;
 import uk.blazestone.liquefied.registry.*;
 import uk.blazestone.liquefied.subvoxel.SubvoxelChunk;
@@ -49,6 +50,7 @@ public class Liquefied {
 	public static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
 		PayloadRegistrar payloadRegistrar = event.registrar("1");
 		payloadRegistrar.playToClient(SubvoxelChunkPayload.TYPE, SubvoxelChunkPayload.STREAM_CODEC, new MainThreadPayloadHandler<>(SubvoxelChunkPayload::handlePayload));
+		payloadRegistrar.playToClient(SubvoxelChangePayload.TYPE, SubvoxelChangePayload.STREAM_CODEC, new MainThreadPayloadHandler<>(SubvoxelChangePayload::handlePayload));
 	}
 
 	@SubscribeEvent
