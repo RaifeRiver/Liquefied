@@ -1,4 +1,4 @@
-package uk.blazestone.liquefied;
+package uk.blazestone.liquefied.client;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -11,6 +11,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import uk.blazestone.liquefied.Liquefied;
 import uk.blazestone.liquefied.blockentity.renderer.BeakerBlockEntityRenderer;
 import uk.blazestone.liquefied.client.config.LiquefiedClientConfig;
 import uk.blazestone.liquefied.client.item.ClientTestTubeItem;
