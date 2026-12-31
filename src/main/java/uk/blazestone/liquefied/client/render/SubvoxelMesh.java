@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 
 public class SubvoxelMesh {
 	private static final ExecutorService EXECUTOR_SERVICE = Executors.newFixedThreadPool(4);
+	public static int MIN_RENDER_DEPTH = 0;
 
 	private VertexBuffer mVertexBuffer;
 	private MeshData mUploadMeshData;
@@ -64,7 +65,7 @@ public class SubvoxelMesh {
 		}
 		else {
 			if (node.getFirstChildIndex() == 1) {
-				int renderDepth = Math.min(1, depth);
+				int renderDepth = Math.min(MIN_RENDER_DEPTH, depth);
 				int cubes = 1 << (depth - renderDepth);
 				float scaledX = x * VerticalSubvoxelChunk.VOXELS_PER_SUBVOXEL;
 				float scaledY = y * VerticalSubvoxelChunk.VOXELS_PER_SUBVOXEL;

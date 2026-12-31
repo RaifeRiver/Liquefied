@@ -6,6 +6,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import uk.blazestone.liquefied.config.LiquefiedServerConfig;
 
 import java.util.Arrays;
 import java.util.stream.LongStream;
@@ -24,12 +25,21 @@ public class VerticalSubvoxelChunk {
 			VerticalSubvoxelChunk::new
 	);
 
-	public static final int SUBVOXELS_PER_VOXEL = 4;
-	public static final int SUBVOXELS_PER_CHUNK = SUBVOXELS_PER_VOXEL * 16;
+	public static int SUBVOXELS_PER_VOXEL = 4;
+	public static int SUBVOXELS_PER_CHUNK = SUBVOXELS_PER_VOXEL * 16;
+	public static float VOXELS_PER_SUBVOXEL = 1.0f / SUBVOXELS_PER_VOXEL;
+	public static int MAX_DEPTH = Integer.numberOfTrailingZeros(SUBVOXELS_PER_CHUNK);
+	public static int SUBVOXELS_PER_VOXEL_CUBE = SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL;
 	private static final int COMPACTION_THRESHOLD = 8192;
-	public static final float VOXELS_PER_SUBVOXEL = 1.0f / SUBVOXELS_PER_VOXEL;
-	public static final int MAX_DEPTH = Integer.numberOfLeadingZeros(SUBVOXELS_PER_CHUNK);
-	public static final int SUBVOXELS_PER_VOXEL_CUBE = SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL;
+
+	public static void updateFromConfig() {
+		LiquefiedServerConfig config = LiquefiedServerConfig.CONFIG;
+		SUBVOXELS_PER_VOXEL = config.subvoxelsPerVoxel.get().getSubvoxelsPerVoxel();
+		SUBVOXELS_PER_CHUNK = SUBVOXELS_PER_VOXEL * 16;
+		VOXELS_PER_SUBVOXEL = 1.0f / SUBVOXELS_PER_VOXEL;
+		MAX_DEPTH = Integer.numberOfTrailingZeros(SUBVOXELS_PER_CHUNK);
+		SUBVOXELS_PER_VOXEL_CUBE = SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL * SUBVOXELS_PER_VOXEL;
+	}
 
 	private long[] mNodes;
 	private int mNodeCount;

@@ -23,6 +23,7 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.joml.Matrix4f;
 import uk.blazestone.liquefied.Liquefied;
+import uk.blazestone.liquefied.client.config.LiquefiedClientConfig;
 import uk.blazestone.liquefied.registry.LiquefiedAttachmentTypes;
 import uk.blazestone.liquefied.subvoxel.SubvoxelChunk;
 import uk.blazestone.liquefied.subvoxel.VerticalSubvoxelChunk;
@@ -36,6 +37,8 @@ import java.util.Objects;
 public class SubvoxelRenderer {
 	public static final HashMap<ResourceKey<Level>, ArrayList<ChunkPos>> LOADED_CHUNKS = new HashMap<>();
 	public static final HashMap<ChunkPos, SubvoxelMesh[]> SUBVOXEL_MESHES = new HashMap<>();
+
+	private static boolean needsFullRemesh = false;
 
 	@SubscribeEvent
 	public static void onChunkLoad(ChunkEvent.Load event) {
@@ -95,6 +98,17 @@ public class SubvoxelRenderer {
 		}
 		ProfilerFiller profiler = Minecraft.getInstance().getProfiler();
 		profiler.push(Liquefied.MODID + ":render_subvoxels");
+		if (needsFullRemesh) {
+			for (SubvoxelMesh[] meshes : SUBVOXEL_MESHES.values()) {
+				for (SubvoxelMesh mesh : meshes) {
+					if (mesh != null) {
+						mesh.close();
+					}
+				}
+			}
+			SUBVOXEL_MESHES.clear();
+			needsFullRemesh = false;
+		}
 		PoseStack poseStack = event.getPoseStack();
 		poseStack.pushPose();
 		Vec3 cameraPosition = event.getCamera().getPosition();
@@ -139,5 +153,14 @@ public class SubvoxelRenderer {
 		RenderSystem.depthMask(true);
 		RenderSystem.disableBlend();
 		profiler.pop();
+	}
+
+	public static void updateFromConfig() {
+		LiquefiedClientConfig config = LiquefiedClientConfig.CONFIG;
+		int minRenderDepth = config.minRenderDepth.getAsInt();
+		if (minRenderDepth != SubvoxelMesh.MIN_RENDER_DEPTH) {
+			SubvoxelMesh.MIN_RENDER_DEPTH = minRenderDepth;
+			needsFullRemesh = true;
+		}
 	}
 }

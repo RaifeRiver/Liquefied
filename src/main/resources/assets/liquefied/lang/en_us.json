@@ -6,5 +6,10 @@
 	"item.liquefied.test_tube.temperature": "Temperature: %s°C",
 	"item.liquefied.thermometer": "Thermometer",
 	"item.liquefied.thermometer.temperature": "Temperature: %s°C",
-	"itemGroup.liquefied.creative_mode_tab": "Liquefied"
+	"itemGroup.liquefied.creative_mode_tab": "Liquefied",
+	"liquefied.configuration.subvoxel": "Subvoxel",
+	"liquefied.configuration.subvoxel.tooltip": "Config for the subvoxel simulation",
+	"liquefied.configuration.subvoxel.subvoxels_per_block": "Subvoxels per Block",
+	"liquefied.configuration.subvoxel_rendering": "Subvoxel Rendering",
+	"liquefied.configuration.subvoxel_rendering.min_depth": "Minimum Depth"
 }
